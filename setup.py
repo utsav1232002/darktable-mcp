@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent
 LOCK = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
 BASE = "https://github.com/utsav1232002/darktable-mcp/releases/download/"
 HOSTS = {"official": ("darktable", ROOT / "official"), "personal": ("darktable-personal", ROOT)}
+PERSONAL_ASSETS = ("bin/darktable-personal.exe", "share/darktable/mcp_tools.json",
+                   "bin/SDL3.dll", "share/licenses/SDL3/LICENSE.txt")
 
 
 def digest(file):
@@ -26,6 +28,8 @@ def verify(directory, variant):
     name = "darktable-mcp" if variant == "official" else "darktable-personal"
     checks = [(directory / "bin" / (name + ".exe"), LOCK[variant]),
               (directory / "share/darktable/mcp_tools.json", LOCK[variant + "_schema"])]
+    if variant == "personal":
+        checks.append((directory / "bin/SDL3.dll", LOCK["personal_sdl3"]))
     if any(not file.is_file() or digest(file) != expected for file, expected in checks):
         raise ValueError(f"Unexpected installation at {directory}. Set up this release in a fresh folder.")
 
@@ -36,8 +40,10 @@ def install_variant(archive, variant):
         engine = Path(stage) / "engine"
         archive.extractall(stage, [i for i in archive.namelist() if i.startswith("engine/")])
         if variant == "personal":
-            for file in ["bin/darktable-personal.exe", "share/darktable/mcp_tools.json"]:
-                with archive.open("personal/" + file) as src, (engine / file).open("wb") as dst:
+            for file in PERSONAL_ASSETS:
+                destination = engine / file
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open("personal/" + file) as src, destination.open("wb") as dst:
                     shutil.copyfileobj(src, dst)
         verify(engine, variant)
         engine.rename(target)

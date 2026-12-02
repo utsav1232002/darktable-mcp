@@ -1,9 +1,10 @@
 {
-  "release": "v1.0.0",
+  "release": "v1.1.0",
   "archive": "darktable-mcp-win-x64.zip",
-  "sha256": "f8105a269f23e311fe1836d5c270fe95ed8099775c2887ba8eec1f9df7fcf0b5",
+  "sha256": "d6c584940dd54e71d55421a9d15758b54355b3770c3724c174cb743cff3e31f2",
   "official": "370a33309f5d2693b5ba4dae4243f24b22950ad2143ca4581fb6d9db0e8a8c64",
-  "personal": "ed13d4cff8b4d3645046f785c6e454ae5d1bef561d92f169e7910742fcf7636d",
+  "personal": "03a664b2dbeacdd6b78ce7c76d6bfc59a31d521f79f07fbc07a40a14db9b52b7",
   "official_schema": "3d6b2c984447677af790c4bb54c3b4fe55b2d01c743e01123538cdb24c4c5519",
-  "personal_schema": "14c318d46f374119a6257d2a38b7ea38674cea1f3e83614ca91ebdd65ad9f02b"
+  "personal_schema": "14c318d46f374119a6257d2a38b7ea38674cea1f3e83614ca91ebdd65ad9f02b",
+  "personal_sdl3": "fcf8a99a019c8d2ed947219e7e768aae1f9cef7219ad93c0ab0007b63db1a6f1"
 }

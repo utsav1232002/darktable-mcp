@@ -25,6 +25,8 @@ SOURCE = CACHE / "src"
 RUNTIME = ROOT / "runtime"
 REVISION = "a670177b18360696af9c9cb05aeb350cd8df2011"
 SOURCE_DIGEST = "9079d2efd49fc47bb74f9b5ffdb9ae6545bd754d1815a5570aef9f08824e596a"
+SDL3_PACKAGE = "mingw-w64-ucrt-x86_64-sdl3-3.4.20-1-any.pkg.tar.zst"
+SDL3_PACKAGE_DIGEST = "4a44381560c433ff42da3a6aff788fba2bba84a44b7f63ea396dec9c1cf79f78"
 RUNTIME_HASHES = {
     "bin/libdarktable.dll": "91369623d620a5e7f47c35dcc8b4b5c8e8899a7b537f07574d1906f2be96301a",
     "bin/darktable-mcp.exe": "370a33309f5d2693b5ba4dae4243f24b22950ad2143ca4581fb6d9db0e8a8c64",
@@ -77,6 +79,22 @@ def download(url, path, digest):
         temp.unlink(missing_ok=True)
 
 
+def install_editor_dependency(runtime=RUNTIME):
+    # The pinned editor ships SDL2's compatibility wrapper, which loads SDL3 at startup.
+    dll = runtime / "bin/SDL3.dll"
+    if dll.is_file():
+        return
+    package = CACHE / "downloads" / SDL3_PACKAGE
+    download("https://repo.msys2.org/mingw/ucrt64/" + SDL3_PACKAGE, package, SDL3_PACKAGE_DIGEST)
+    with tempfile.TemporaryDirectory(dir=runtime) as temp:
+        license_file = Path("share/licenses/SDL3/LICENSE.txt")
+        subprocess.run(["tar.exe", "-xf", str(package), "-C", temp, "ucrt64/bin/SDL3.dll",
+                        "ucrt64/" + license_file.as_posix()], check=True)
+        (runtime / license_file).parent.mkdir(parents=True, exist_ok=True)
+        (Path(temp) / "ucrt64" / license_file).replace(runtime / license_file)
+        (Path(temp) / "ucrt64/bin/SDL3.dll").replace(dll)
+
+
 def prepare_sdk():
     entries = json.loads((NATIVE / "sdk-lock.json").read_bytes())
     packages = CACHE / "downloads"
@@ -101,17 +119,21 @@ def prepare_source():
     archive = CACHE / "source.tar.gz"
     download("https://codeload.github.com/darktable-org/darktable/tar.gz/" + REVISION,
              archive, SOURCE_DIGEST)
-    SOURCE.mkdir(exist_ok=True)
-    subprocess.run(["tar.exe", "-xmf", str(archive), "-C", str(SOURCE),
+    extract_source(archive, SOURCE)
+
+
+def extract_source(archive, source):
+    source.mkdir(exist_ok=True)
+    subprocess.run(["tar.exe", "-xmf", str(archive), "-C", str(source),
                     "--strip-components", "1"], check=True)
-    shutil.copyfile(NATIVE / "personal_blend.inc", SOURCE / "src/mcp/personal_blend.inc")
+    shutil.copyfile(NATIVE / "personal_blend.inc", source / "src/mcp/personal_blend.inc")
     # The archive sits inside our outer Git repo. Give git apply its own root.
-    subprocess.run(["git", "init", "--quiet"], cwd=SOURCE, check=True)
+    subprocess.run(["git", "init", "--quiet"], cwd=source, check=True)
     subprocess.run(["git", "apply", "--whitespace=nowarn",
-                    str(NATIVE / "darktable-personal.patch")], cwd=SOURCE, check=True)
+                    str(NATIVE / "darktable-personal.patch")], cwd=source, check=True)
 
 
-def write_config():
+def write_config(source, build_root):
     # The frontend consumes the same inline headers and struct layouts as libdarktable.
     # Generate its small private config.h from the pinned upstream template.
     values = {
@@ -126,20 +148,20 @@ def write_config():
     enabled = {"DARKTABLE_LOCALEDIR", "DARKTABLE_LIBDIR", "DARKTABLE_DATADIR",
                "DARKTABLE_SHAREDIR", "HAVE_CPUID_H", "HAVE___GET_CPUID",
                "HAVE_OMP_FIRSTPRIVATE_WITH_CONST"}
-    template = (SOURCE / "src/config.cmake.h").read_text(encoding="utf-8")
+    template = (source / "src/config.cmake.h").read_text(encoding="utf-8")
     template = re.sub(r"^#cmakedefine (\w+)(.*)$",
                       lambda m: f"#define {m[1]}{m[2]}" if m[1] in enabled else "",
                       template, flags=re.MULTILINE)
-    template = re.sub(r"@(\w+)@", lambda m: values[m[1]], template)
-    (CACHE / "config.h").write_text(template, encoding="utf-8")
+    template = re.sub(r"@(\w+)@", lambda m: values.get(m[1], m[0]), template)
+    (build_root / "config.h").write_text(template, encoding="utf-8")
 
 
-def compile_frontend(output):
-    write_config()
+def compile_frontend(output, source, runtime, build_root):
+    write_config(source, build_root)
     env = os.environ.copy()
     env["PATH"] = str(SDK / "bin") + os.pathsep + env["PATH"]
     include = SDK / "include"
-    include_dirs = [CACHE, SOURCE / "src", SOURCE / "src/external/LuaAutoC",
+    include_dirs = [build_root, source / "src", source / "src/external/LuaAutoC",
                     SDK / "lib/glib-2.0/include"]
     include_dirs.extend(include / name for name in (
         "glib-2.0", "json-glib-1.0", "gtk-3.0", "atk-1.0", "pango-1.0", "harfbuzz",
@@ -150,11 +172,24 @@ def compile_frontend(output):
     command = [str(SDK / "bin/gcc.exe"), "-std=gnu99", "-O2", "-g", "-fopenmp",
                "-mthreads", "-municode", *("-D" + name for name in defines),
                *("-I" + str(path) for path in include_dirs)]
-    command.extend(str(SOURCE / "src/mcp" / name)
+    command.extend(str(source / "src/mcp" / name)
                    for name in ("main.c", "mcp_jsonrpc.c", "mcp_tools.c", "dt_bridge.c"))
-    command.extend(str(RUNTIME / "bin" / name) for name in LIBRARIES)
+    command.extend(str(runtime / "bin" / name) for name in LIBRARIES)
     subprocess.run(command + ["-Wl,--no-insert-timestamp", "-o", str(output)],
-                   env=env, cwd=SOURCE, check=True)
+                   env=env, cwd=source, check=True, timeout=300)
+
+
+def build_frontend(source, runtime, build_root):
+    install_editor_dependency(runtime)
+    manifest = source / "data/mcp_tools.json"
+    if "get_blend" not in {tool["name"] for tool in json.loads(manifest.read_bytes())}:
+        raise RuntimeError("The staged server manifest lacks the personal blending tools")
+    with tempfile.TemporaryDirectory(dir=runtime) as temp:
+        exe = Path(temp) / "darktable-personal.exe"
+        compile_frontend(exe, source, runtime, build_root)
+        check_abi(runtime / "bin/.debug/darktable-mcp.exe.dbg", exe, SDK / "bin/objdump.exe")
+        exe.replace(runtime / "bin/darktable-personal.exe")
+    shutil.copy2(manifest, runtime / "share/darktable/mcp_tools.json")
 
 
 def main():
@@ -168,16 +203,7 @@ def main():
     stage_runtime(args.runtime_source.resolve() if args.runtime_source.is_dir() else RUNTIME)
     prepare_sdk()
     prepare_source()
-    with tempfile.TemporaryDirectory(dir=CACHE) as temp:
-        exe = Path(temp) / "darktable-personal.exe"
-        compile_frontend(exe)
-        check_abi(RUNTIME / "bin/.debug/darktable-mcp.exe.dbg", exe, SDK / "bin/objdump.exe")
-        manifest = Path(temp) / "mcp_tools.json"
-        shutil.copy2(SOURCE / "data/mcp_tools.json", manifest)
-        if "get_blend" not in {tool["name"] for tool in json.loads(manifest.read_bytes())}:
-            raise RuntimeError("The staged server manifest lacks the personal blending tools")
-        exe.replace(RUNTIME / "bin/darktable-personal.exe")
-        manifest.replace(RUNTIME / "share/darktable/mcp_tools.json")
+    build_frontend(SOURCE, RUNTIME, CACHE)
     print("Built " + str(RUNTIME / "bin/darktable-personal.exe"))
 
 

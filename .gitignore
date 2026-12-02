@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 /official/runtime/
 .setup-*/
+/.runtime-updates/

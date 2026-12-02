@@ -22,7 +22,7 @@ py -3 setup.py
 py -3 check.py
 ```
 
-Setup downloads the **246 MB** versioned runtime from GitHub Releases, verifies its SHA-256, and installs both servers into the checkout. Allow about **1.7 GB** free for both copies plus the temporary download. A preinstalled darktable, compiler and API key are unnecessary for setup. The check opens real MCP connections and reports the advertised server names and tool counts. You can rerun setup to print the configuration again.
+Setup downloads the **242 MB** versioned runtime from GitHub Releases, verifies its SHA-256, and installs both servers into the checkout. Allow about **1.7 GB** free for both copies plus the temporary download. A preinstalled darktable, compiler and API key are unnecessary for setup. The check opens real MCP connections and reports the advertised server names and tool counts. You can rerun setup to print the configuration again.
 
 To install only the personal server, run `py -3 setup.py --variant personal` and `py -3 check.py --variant personal`. Use `official` for the upstream server. For offline installation, download the runtime ZIP once and pass its path to setup without extracting it yourself.
 
@@ -30,7 +30,7 @@ To install only the personal server, run `py -3 setup.py --variant personal` and
 py -3 setup.py --archive 'D:\Downloads\darktable-mcp-win-x64.zip'
 ```
 
-[Windows runtime and matching source archives](https://github.com/utsav1232002/darktable-mcp/releases/tag/v1.0.0)
+[Windows runtime](https://github.com/utsav1232002/darktable-mcp/releases/tag/v1.1.0) · [Pinned upstream engine source archive](https://github.com/utsav1232002/darktable-mcp/releases/download/v1.0.0/engine-sources.zip)
 
 ## Connect your AI application
 
@@ -66,6 +66,14 @@ Give the assistant absolute paths that its local host can access. Importing a wo
 ```powershell
 py -3 .\launch.py --open-editor 'D:\Photos\Working\example.dng'
 ```
+
+To publish a finished XMP as a numbered edit and open it in Darkroom, use `--grade-xmp` with `--open-editor`. Use `--version` to reopen a numbered edit. The launcher saves the new XMP beside the RAW and defers opening the editor if another darktable editor is running. [Editor commands](docs/personal.md#reopening-the-edit)
+
+## Automatic runtime updates
+
+Either launcher can start a background check for a newer stable darktable release at most once per day. The updater verifies the upstream download hashes, builds the personal frontend, and tests the two servers before switching them together. Existing sessions keep their current runtime. Update staging and logs live in `.runtime-updates`.
+
+Run `py -3 update_runtime.py --status` to inspect the active runtime or `py -3 update_runtime.py --check` to check now. Set `DARKTABLE_MCP_NO_UPDATE=1` to pause background checks. Use a fresh checkout of a release tag and pause updates to restore its bundled runtime. Building and testing an update requires the Python packages `mcp`, `Pillow`, and `numpy`.
 
 ## Compatibility and troubleshooting
 

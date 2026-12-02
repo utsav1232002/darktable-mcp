@@ -41,6 +41,15 @@ py -3 .\launch.py --open-editor 'D:\Photos\Working\example.dng'
 
 The upstream engine and derived code use the GNU GPL. [Source at the pinned revision](https://github.com/darktable-org/darktable/tree/a670177b18360696af9c9cb05aeb350cd8df2011) Â· [License](../LICENSE)
 
+To save a new numbered Darkroom version from a completed XMP or open an existing numbered version:
+
+```powershell
+py -3 .\launch.py --open-editor 'D:\Photos\Working\example.dng' --grade-xmp 'D:\Photos\Working\grade.xmp'
+py -3 .\launch.py --open-editor 'D:\Photos\Working\example.dng' --version 2
+```
+
+The handoff defers opening Darkroom when another darktable editor is running. If it created a numbered sidecar, use `--version` to open it after closing the other editor.
+
 ## Rebuilding from this repository
 
 On Windows x64, install Python 3.11 or newer and Git, and make the matching extracted darktable runtime available. From the repository root run the following command, substituting its location if needed.

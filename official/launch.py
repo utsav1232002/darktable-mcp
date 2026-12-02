@@ -11,6 +11,7 @@ import sys
 # The official launcher and personal launcher share the same MCP guidance.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mcp_lighting import run_mcp
+from update_runtime import runtime_for
 
 
 def reserve_catalog(host_dir):
@@ -34,13 +35,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", nargs="?", choices=("local", "codex", "antigravity"), default="local")
     host = parser.parse_args().host
-    executable = Path(__file__).resolve().parent / "runtime" / "bin" / "darktable-mcp.exe"
-    if not executable.is_file():
-        parser.exit(1, f"Missing darktable MCP executable at {executable}\n")
-
     state_root = os.environ.get("DARKTABLE_MCP_STATE_DIR") or Path(os.environ["LOCALAPPDATA"]) / "darktable-mcp"
     profile, fd = reserve_catalog(Path(state_root).resolve() / host)
     try:
+        runtime = runtime_for("official", Path(__file__).resolve().parent / "runtime")
+        executable = runtime / "bin/darktable-mcp.exe"
+        if not executable.is_file():
+            parser.exit(1, f"Missing darktable MCP executable at {executable}\n")
         config, cache, scratch = (profile / name for name in ("config", "cache", "tmp"))
         for directory in (config, cache, scratch):
             directory.mkdir(exist_ok=True)

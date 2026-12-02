@@ -18,6 +18,9 @@ Use the source to decide where the light belongs and the reference to guide the 
 5. Revise or remove any adjustment that introduces a halo, band, isolated bright patch, spill onto a neighboring surface, or abrupt falloff unsupported by a contour or cast shadow. If visual review is unavailable or the correction still fails, deliver the verified global grade or describe the unverified preview as a draft. A histogram and a successful render cannot verify lighting continuity."""
 
 
+EDITABLE_HANDOFF = """For each finished darktable grade or native retouch, hand off the committed XMP as a new numbered RAW duplicate using the personal launcher's --open-editor RAW --grade-xmp XMP command. Do this as a final delivery step, including when also exporting a rendered file. The launcher opens the exact version in the matching Darkroom when darktable is closed. If an editor is already open, report the saved duplicate and the deferred launch. Follow the Darktable look design operating guide for reopening the saved version or handling a read-only source folder."""
+
+
 def _add_guidance(line):
     try:
         reply = json.loads(line)
@@ -28,11 +31,13 @@ def _add_guidance(line):
         return line
     if "serverInfo" in result and "protocolVersion" in result:
         previous = result.get("instructions")
-        result["instructions"] = "\n\n".join(filter(None, (previous, LIGHTING_GUIDANCE)))
+        result["instructions"] = "\n\n".join(filter(None, (previous, LIGHTING_GUIDANCE, EDITABLE_HANDOFF)))
     elif isinstance(result.get("tools"), list):
         for tool in result["tools"]:
             if tool.get("name") in ("render", "export_images"):
                 tool["description"] = tool.get("description", "") + "\n\n" + LIGHTING_GUIDANCE
+            if tool.get("name") == "export_images":
+                tool["description"] += "\n\n" + EDITABLE_HANDOFF
     else:
         return line
     return json.dumps(reply).encode("utf-8") + b"\n"

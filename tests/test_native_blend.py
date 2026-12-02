@@ -27,10 +27,18 @@ DT = "{http://darktable.sf.net/}"
 
 
 @asynccontextmanager
-async def server(work: Path):
+async def server(work: Path, candidate: Path | None = None):
     work.mkdir(exist_ok=True)
-    params = StdioServerParameters(command=sys.executable, args=[str(LAUNCHER), "local"],
-        env={**os.environ, "DARKTABLE_PERSONAL_STATE_DIR": str(work / "state")})
+    env = {**os.environ, "DARKTABLE_PERSONAL_STATE_DIR": str(work / "state"), "DARKTABLE_MCP_NO_UPDATE": "1"}
+    if candidate is None:
+        params = StdioServerParameters(command=sys.executable, args=[str(LAUNCHER), "local"], env=env)
+    else:
+        config, cache, scratch = (work / sub for sub in ("config", "cache", "tmp"))
+        for directory in (config, cache, scratch):
+            directory.mkdir(exist_ok=True)
+        args = ["--core", "--configdir", config.as_posix(), "--cachedir", cache.as_posix(),
+                "--tmpdir", scratch.as_posix(), "--conf", "plugins/imageio/format/tiff/bpp=16"]
+        params = StdioServerParameters(command=str(candidate), args=args, env=env, cwd=candidate.parent)
     with (work / "server.log").open("w", encoding="utf-8") as log:
         async with stdio_client(params, errlog=log) as (read, write):
             async with ClientSession(read, write) as session:
@@ -110,7 +118,9 @@ class NativeBlend(unittest.TestCase):
         green = mask(hue=[.18, .25, .41, .47])
         saturated = mask(saturation=[.13, .23, 1, 1])
 
-        async with server(temp / "author") as session:
+        candidate = os.environ.get("DARKTABLE_PERSONAL_QA_ENGINE")
+        engine = Path(candidate) if candidate else None
+        async with server(temp / "author", engine) as session:
             caps = await call(session, "blend_capabilities", {})
             self.assertIn("saturation", response_text(caps))
             zero = await preview(session, scratch, {**normal, "opacity": 0})
@@ -205,7 +215,7 @@ class NativeBlend(unittest.TestCase):
         clone = temp / "clone.dng"
         shutil.copyfile(raw, clone)
         shutil.copyfile(sidecar, clone.with_suffix(".dng.xmp"))
-        async with server(temp / "reader") as session:
+        async with server(temp / "reader", engine) as session:
             image_id = await import_chart(session, clone)
             self.assertEqual(await saved_blend(session, image_id), saved)
             self.assertEqual(await saved_blend(session, image_id, 1), saved_second)
