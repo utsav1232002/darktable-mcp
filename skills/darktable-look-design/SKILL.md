@@ -13,6 +13,8 @@ Apply the photographer's personal philosophy only to a portrait or boudoir image
 
 ### Frame the subject
 
+In portraits, prioritize skin and judge the whole person together. Read expression, pose, hair, makeup, wardrobe and accessories in the same light. Identify which garment colors, textures and details carry the styling and how they frame the face. Let the brief guide their relative prominence.
+
 At fit size, identify what makes the picture worth looking at and where the eye actually goes. In portrait and boudoir work the person usually leads. Identify what carries the picture within the person, such as a gaze, gesture, silhouette or the turn of a shoulder. Check the frame edges, hands, negative space, tilt and lines through the setting. Decide whether to keep, crop or rotate the frame. Thirds can give a gaze space, a leading line can connect a hand to a face, and a golden spiral can describe an existing curve in a pose. Compare a consequential crop to the original and keep the stronger reading. Use the chosen frame to judge tonal and color proportions.
 
 ### Read the light and commit to a direction
@@ -35,11 +37,15 @@ Use the corrected view to plan the look before the first creative render. Withou
 
 Identify colors by material, area, hue, chroma and brightness, including neutrals. Choose the color relationship that serves this frame. Analogous hues sit near one another, complements oppose each other, split complements flank the opposing hue, and a triad spaces three hues around the wheel. For a 60–30–10 design, assign approximate dominant, supporting and accent areas. A small saturated red cup can outweigh a large quiet teal wall. Decide whether that accent should draw the eye and where it should go next. Strengthen a useful hue or subdue a distraction by changing its hue, chroma or lightness. Check other materials, especially skin, that share the affected range. For monochrome, design the corresponding value separation.
 
-Choose any overall tint, then decide which highlights, midtones and shadows should carry color and where their influence overlaps. Trace the result along a continuous surface, such as lit cheek through jaw to neck. Let a warm highlight taper through the midtones where the light turns gradually. Preserve a hard boundary where the photograph shows a cast shadow or a material change. Inspect the broad grade on its own.
+For portraits, plan the skin transition before choosing controls. Follow a continuous cheek or shoulder from diffuse highlight through midtone into shade. Check another visible area when the body or lighting differs. With a reference, trace the same progression in both images. Identify where hue turns, color strengthens or fades, and light falls away. For a skin match, compare a few clean patches in the same profile at comparable lightness. HSV saturation can rise as skin darkens while Lab chroma holds steady. Use the differences to decide which tonal range needs hue, chroma or exposure adjustment and which should hold.
+
+Choose any overall tint and how its influence changes across the tonal range. For a selective change, use the simplest control that gives the intended transition. Feather a hue or luminance selection through gradual light changes and constrain it spatially where wardrobe or surroundings share the selection. Preserve hard boundaries from cast shadows or material changes. Inspect the broad grade on its own.
 
 Add a local adjustment for a remaining visible problem. Name the cue it strengthens, what shares the selection and how the effect should end. Before dodging a dark patch on skin, compare the adjacent skin in the same light. A hollow under a cheekbone may be what gives the face its shape. Preserve texture and identifying detail according to the brief. Use glow or halation where a light or bright edge motivates it. Judge grain and texture at output size.
 
 ### Review the whole photograph
+
+On the first portrait proof, retrace the planned skin transition and compare it with the brief and any reference. Check the direction and strength of the color change into shade, skin texture, and the relationship to makeup, hair and wardrobe. If the lit skin looks right but the shadows miss the intended color, or the grade compromises important styling, revise the affected range and recheck before delivery. Reuse the same views and sample locations.
 
 For a substantial look, compare the corrected image, the broad grade and the finished local work when present, at matching crop, scale and profile. At fit size judge the intended visual hierarchy, mood and strength. At native size follow the vulnerable transition and its neighboring surfaces for an abrupt hue change, spill, halos, broken falloff or lost texture. Toggle the adjustment that first introduced the defect and revise it at that stage. If the edit feels timid, strengthen the specific relationship carrying the look. Use the version that works as a whole.
 
