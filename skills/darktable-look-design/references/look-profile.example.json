@@ -1,0 +1,32 @@
+{
+  "mode": "reference",
+  "intent": "Carry the warm-face, cool-ground separation of a studio still into a window-lit tailoring portrait.",
+  "frames": {
+    "reference": {
+      "asset": "Illustrative cyan-cyclorama still",
+      "regions": {
+        "cyclorama": { "selection": "Visually selected midtone on the empty cyan set behind the model.", "exclusions": ["cast shadow", "jacket edge"] }
+      },
+      "metrics": null
+    },
+    "baseline": {
+      "asset": "Illustrative window portrait, baseline RAW rendering",
+      "regions": {
+        "coat": { "selection": "Visually selected broad area of slate wool on the unlit side.", "exclusions": ["skin", "lapel seam"] }
+      },
+      "metrics": null
+    }
+  },
+  "traits": [
+    {
+      "observation": "The reference background reads cyan while the model's shaded cuff stays nearly neutral.",
+      "evidence": "The cool color follows the cyclorama and ends at the white cuff. The source has a warm wall and slate coat.",
+      "hypothesis": "Set paint or a background light could explain the separation. A global shadow tint has weaker support.",
+      "confidence": "medium",
+      "decision": "adapt",
+      "action": "Use the existing cool coat as the counterpoint to the face. Try a small increase in its density.",
+      "check": "At fit view the face leads. At native size the wool retains its weave and the shadow-side jaw keeps its original hue."
+    }
+  ],
+  "protected_anchors": ["Window-side cheek stays brighter than the turning plane toward the ear.", "The dark lapel remains distinct from the shirt."]
+}

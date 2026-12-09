@@ -4,8 +4,8 @@ Develop RAW photographs from any AI application that supports **local stdio MCP 
 
 | Server name | Choose it for |
 |---|---|
-| `darktable-personal` | 23 tools for RAW development, including per-module blend modes, opacity, luminance and color masks, and editable XMP sidecars. |
-| `darktable` | The official upstream 21-tool interface for module controls, styles, previews, history and export. |
+| `darktable-personal` | 23 native tools and `discover` for RAW development, including per-module blend modes, opacity, luminance and color masks, and editable XMP sidecars. |
+| `darktable` | The official upstream 21-tool interface for module controls, styles, previews, history and export, plus `discover`. |
 
 The servers work with local file paths and render through a pinned Windows build of darktable. Their private catalogs let you use them alongside your usual darktable application. The AI application interprets instructions and references. Rendering runs on your PC, and the AI provider's settings govern how it handles previews.
 
@@ -13,8 +13,8 @@ The servers work with local file paths and render through a pinned Windows build
 
 1. Install **64-bit Python 3.11 or newer**. Check it with `py -3 --version`. If your Python installation provides `python` instead, substitute that command below. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Get the source using either method.
-   - **Git:** `git clone https://github.com/utsav1232002/darktable-mcp.git`, then `cd darktable-mcp`.
-   - **ZIP:** Choose **Code â†’ Download ZIP**, extract it into a permanent folder and open PowerShell in the folder containing `setup.py`. [Download source ZIP](https://github.com/utsav1232002/darktable-mcp/archive/refs/heads/main.zip)
+   - **Git:** `git clone --branch master https://github.com/utsav1232002/darktable-mcp.git`, then `cd darktable-mcp`.
+   - **ZIP:** Choose **Code → Download ZIP**, extract it into a permanent folder and open PowerShell in the folder containing `setup.py`. [Download source ZIP](https://github.com/utsav1232002/darktable-mcp/archive/refs/heads/master.zip)
 3. Run the setup and connection check.
 
 ```powershell
@@ -55,7 +55,7 @@ agy mcp add darktable $pythonExe (Resolve-Path .\official\launch.py).Path antigr
 
 ## Make your first edit
 
-Both launchers publish the same lighting guardrail in the MCP initialization instructions and in the render and export tool descriptions. It directs the assistant to respect the captured light when matching a reference, compare local adjustments against the global grade, and inspect mask falloff and spill before delivery. The assistant performs the visual checks. `check.py` verifies that clients receive the guidance.
+Both launchers expose the enhanced [Darktable look-design skill](skills/darktable-look-design/SKILL.md). It guides the assistant through framing, captured light, subject correction, palette design and visual review. A client can read the strategy with `discover(section="guide", name="look-design")` and find an individual control, tool argument or blend setting through the same interface. The lighting and editable XMP handoff guides are available on demand. [Discovery examples](DISCOVERY.md)
 
 > Use darktable-personal on a working copy of my RAW at [full path]. Increase exposure by half a stop in the highlights using a soft luminance mask at 40% opacity. Show me the preview and save the editable XMP and a full-resolution 16-bit TIFF in [output folder].
 
@@ -78,7 +78,7 @@ Run `py -3 update_runtime.py --status` to inspect the active runtime or `py -3 u
 ## Compatibility and troubleshooting
 
 - **Platform.** The ready-to-run package supports Windows x64. It uses darktable development build `5.7.0+2285.ga670177b18`. macOS, Linux and Windows ARM builds are outside this release.
-- **Wrong tool count.** `darktable-personal` advertises 23 tools, including `blend_capabilities` and `get_blend`. `darktable` advertises 21. Check the launch path, then refresh the client.
+- **Wrong tool count.** `darktable-personal` advertises 24 tools, including `blend_capabilities` and `get_blend`. `darktable` advertises 22. Both totals include `discover`. Check the launch path, then refresh the client.
 - **Moved or renamed the folder.** Run setup again in the new location and update the absolute paths in the client.
 - **Download or checksum failure.** Get the runtime ZIP for the version in `release.json` and use `--archive`. Use a fresh folder when switching releases so an existing installation stays available.
 - **Large RAW timeouts.** Where supported, set the host's tool timeout to 300 seconds for full-resolution exports.
@@ -86,4 +86,4 @@ Run `py -3 update_runtime.py --status` to inspect the active runtime or `py -3 u
 
 ## Source and licenses
 
-The personal server extends the upstream native MCP. The release preserves darktable's bundled license files. The accompanying engine source archive contains the pinned darktable source and its build submodules with a revision manifest. The personal source and build scripts are in this repository. Build setup and code remain independent of the AI provider. [Personal blend controls and rebuild guide](docs/personal.md) Â· [Pinned upstream source](https://github.com/darktable-org/darktable/tree/a670177b18360696af9c9cb05aeb350cd8df2011) Â· [License](LICENSE)
+The personal server extends the upstream native MCP. The portrait comparisons used by the skill have separate attribution and licensing in the [design review](skills/darktable-look-design/references/design-review.md). The release preserves darktable's bundled license files. The accompanying engine source archive contains the pinned darktable source and its build submodules with a revision manifest. The personal source and build scripts are in this repository. Build setup and code remain independent of the AI provider. [Personal blend controls and rebuild guide](docs/personal.md) Â· [Pinned upstream source](https://github.com/darktable-org/darktable/tree/a670177b18360696af9c9cb05aeb350cd8df2011) Â· [License](LICENSE)

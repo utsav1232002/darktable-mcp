@@ -8,7 +8,7 @@ A local Windows x64 MCP server for developing RAW photographs with editable dark
 
 The assistant should import a working copy and its existing sidecars, inspect the available blend controls, apply settings to the desired module instance, and inspect the rendered result and saved settings. A scratch preview of a loose file lasts for one request. Editing an imported image by its catalog image ID commits the edit. Export using the returned image ID and an explicit output path. TIFFs default to 16 bits per channel.
 
-The personal server exposes 23 tools. `blend_capabilities` accepts an optional operation name and reports the module's blend support, color spaces and channel choices. The installed engine reports 70 blend-capable modules among 97 processing modules. Of those, 67 support parametric masks. `get_blend` reads a saved module instance using its image ID, operation and optional `multi_priority`.
+The personal server exposes 23 native tools plus the shared [discovery lookup](../DISCOVERY.md). `blend_capabilities` accepts an optional operation name and reports the module's blend support, color spaces and channel choices. The installed engine reports 70 blend-capable modules among 97 processing modules. Of those, 67 support parametric masks. `get_blend` reads a saved module instance using its image ID, operation and optional `multi_priority`.
 
 Pass a `blend` object in a `render` or `image_stats` stack entry. The following example adds one stop of exposure at 40% opacity to a luminance range. The four thresholds set the start and end of the rising and falling transitions in normalized darktable slider coordinates.
 

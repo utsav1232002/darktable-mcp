@@ -1,0 +1,4 @@
+interface:
+  display_name: "Darktable Look Design"
+  short_description: "Plan, develop, and refine photographic looks from RAW"
+  default_prompt: "Use $darktable-look-design to develop this RAW with my darktable MCPs."

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Darktable look profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "intent", "frames", "traits", "protected_anchors"],
+  "properties": {
+    "mode": { "enum": ["reference", "archetype"] },
+    "intent": { "$ref": "#/$defs/text" },
+    "frames": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reference": { "$ref": "#/$defs/frame" },
+        "baseline": { "$ref": "#/$defs/frame" },
+        "candidate": { "$ref": "#/$defs/frame" }
+      }
+    },
+    "traits": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observation", "evidence", "hypothesis", "confidence", "decision", "action", "check"],
+        "properties": {
+          "observation": { "$ref": "#/$defs/text" },
+          "evidence": { "type": "string", "minLength": 1, "description": "Identify the frame, region and visible cue or measured field supporting the observation." },
+          "hypothesis": { "type": "string", "minLength": 1, "description": "Give a plausible cause or ambiguity. In archetype mode, describe what the source suggests will carry the intended effect." },
+          "confidence": { "enum": ["low", "medium", "high"], "description": "Confidence in the hypothesis." },
+          "decision": { "enum": ["transfer", "adapt", "omit"] },
+          "action": { "type": "string", "minLength": 1, "description": "State the edit or the reason to leave the trait alone." },
+          "check": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "protected_anchors": {
+      "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true,
+      "description": "Name source areas and relationships that should survive the grade. Add the source anchors once a baseline is available."
+    }
+  },
+  "if": { "properties": { "mode": { "const": "reference" } } },
+  "then": { "properties": { "frames": { "required": ["reference"] } } },
+  "else": { "properties": { "frames": { "required": ["baseline"] } } },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "regions", "metrics"],
+      "properties": {
+        "asset": { "type": "string", "minLength": 1, "description": "Identify the actual rendition or supplied swatch. Distinguish a developed preview from a capture." },
+        "regions": {
+          "type": "object",
+          "propertyNames": { "minLength": 1 },
+          "description": "Name the selected areas. Use the same names in metrics.regions for measured rectangles. The helper always includes frame.",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false,
+            "required": ["selection", "exclusions"],
+            "properties": {
+              "selection": { "type": "string", "minLength": 1, "description": "Who or what selected the region, which material it contains and under which light." },
+              "exclusions": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "Features avoided by the region placement. The measurement helper samples the entire rectangle." }
+            }
+          }
+        },
+        "metrics": {
+          "description": "Use the complete measure_preview.py result for this frame, or null for an unmeasured frame. Native image_stats has a different measurement contract.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/metrics" }]
+        }
+      }
+    },
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "fractionTriple": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/fraction" } },
+    "positiveInteger": { "type": "integer", "minimum": 1 },
+    "sampledRegion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["box", "stride", "samples", "y_p05_p50_p95", "lab_d65_median", "endpoint_fraction"],
+      "properties": {
+        "box": {
+          "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/fraction" },
+          "description": "Left, top, right, bottom in normalized coordinates after EXIF orientation, with origin at top left. The helper enforces increasing edges."
+        },
+        "stride": { "$ref": "#/$defs/positiveInteger" },
+        "samples": { "$ref": "#/$defs/positiveInteger" },
+        "y_p05_p50_p95": { "$ref": "#/$defs/fractionTriple", "description": "5th, 50th and 95th percentiles of linear relative display luminance, sRGB primaries." },
+        "lab_d65_median": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "Separate medians of CIELAB L*, a*, b* relative to D65." },
+        "endpoint_fraction": {
+          "type": "object", "additionalProperties": false,
+          "required": ["low_rgb", "high_rgb", "any_low", "any_high"],
+          "properties": {
+            "low_rgb": { "$ref": "#/$defs/fractionTriple" }, "high_rgb": { "$ref": "#/$defs/fractionTriple" },
+            "any_low": { "$ref": "#/$defs/fraction" }, "any_high": { "$ref": "#/$defs/fraction" }
+          },
+          "description": "Fractions of sampled pixels at the 8-bit output endpoints, per channel and for any channel."
+        }
+      }
+    },
+    "metrics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["file", "domain", "profile_basis", "source_profile", "size", "regions"],
+      "properties": {
+        "file": { "$ref": "#/$defs/text" },
+        "domain": { "const": "8bit_srgb_sdr" },
+        "profile_basis": { "enum": ["embedded_icc", "png_srgb", "assumed_srgb"] },
+        "source_profile": { "type": ["string", "null"] },
+        "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/positiveInteger" } },
+        "regions": {
+          "type": "object", "required": ["frame"], "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/sampledRegion" }
+        }
+      }
+    }
+  }
+}

@@ -1,12 +1,5 @@
 """Expose the same portrait lighting guidance through both native MCP launchers."""
 
-import json
-import os
-import subprocess
-import sys
-from threading import Thread
-
-
 LIGHTING_GUIDANCE = """Preserve captured lighting in reference-guided RAW edits.
 
 Use the source to decide where the light belongs and the reference to guide the look. Preserve the direction, softness, falloff, and relationships between lit and shaded surfaces unless the user explicitly requests relighting. Work from a reversible preview.
@@ -21,50 +14,8 @@ Use the source to decide where the light belongs and the reference to guide the 
 EDITABLE_HANDOFF = """For each finished darktable grade or native retouch, hand off the committed XMP as a new numbered RAW duplicate using the personal launcher's --open-editor RAW --grade-xmp XMP command. Do this as a final delivery step, including when also exporting a rendered file. The launcher opens the exact version in the matching Darkroom when darktable is closed. If an editor is already open, report the saved duplicate and the deferred launch. Follow the Darktable look design operating guide for reopening the saved version or handling a read-only source folder."""
 
 
-def _add_guidance(line):
-    try:
-        reply = json.loads(line)
-    except (ValueError, UnicodeDecodeError):
-        return line
-    result = reply.get("result") if isinstance(reply, dict) else None
-    if not isinstance(result, dict):
-        return line
-    if "serverInfo" in result and "protocolVersion" in result:
-        previous = result.get("instructions")
-        result["instructions"] = "\n\n".join(filter(None, (previous, LIGHTING_GUIDANCE, EDITABLE_HANDOFF)))
-    elif isinstance(result.get("tools"), list):
-        for tool in result["tools"]:
-            if tool.get("name") in ("render", "export_images"):
-                tool["description"] = tool.get("description", "") + "\n\n" + LIGHTING_GUIDANCE
-            if tool.get("name") == "export_images":
-                tool["description"] += "\n\n" + EDITABLE_HANDOFF
-    else:
-        return line
-    return json.dumps(reply).encode("utf-8") + b"\n"
-
-
-def _forward_requests(destination):
-    try:
-        with destination:
-            # Read without locking Python stdin while an idle client waits for replies.
-            while chunk := os.read(sys.stdin.fileno(), 65536):
-                destination.write(chunk)
-                destination.flush()
-    except BrokenPipeError:
-        pass
-
-
 def run_mcp(args, **kwargs):
-    """Forward native requests and add workflow guidance to discovery responses."""
-    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, **kwargs) as engine:
-        Thread(target=_forward_requests, args=(engine.stdin,), daemon=True).start()
-        try:
-            for line in engine.stdout:
-                sys.stdout.buffer.write(_add_guidance(line))
-                sys.stdout.buffer.flush()
-        except BrokenPipeError:
-            engine.terminate()
-        except BaseException:
-            engine.terminate()
-            raise
-        return engine.wait()
+    """Serve native tools and the shared, read-only discovery lookup."""
+    from darktable_discovery import serve
+
+    return serve(args, {"lighting": LIGHTING_GUIDANCE, "delivery": EDITABLE_HANDOFF}, **kwargs)
